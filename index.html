@@ -401,7 +401,7 @@
     }
 
     /* =========================================================================
-       2. EDITORIAL STUDIO SECTION (НИЖЕ #TRACK — УСЛУГИ, ПРАЙС, СМЕТА, ЭТАПЫ)
+       2. EDITORIAL STUDIO SECTION (НИЖЕ #TRACK — УСЛУГИ, ПРАЙС, КАЛЬКУЛЯТОР, ЭТАПЫ)
        ========================================================================= */
     .studio-wrap {
       position: relative;
@@ -586,7 +586,7 @@
       border-color: var(--ink);
     }
 
-    /* Блок конфигуратора сметы */
+    /* Блок калькулятора стоимости */
     .calc-layout {
       display: grid;
       grid-template-columns: 1.25fr 0.95fr;
@@ -1149,7 +1149,7 @@ body.has-ribbon #track { height: 900vh; }
   border-radius: 12px;
   cursor: pointer;
 }
-.portfolio-images video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--surface-hi); pointer-events: none; }
+.portfolio-images img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--surface-hi); pointer-events: none; }
 .portfolio-images span { display: block; padding: 12px; }
 .tab-btn.active, .cta-primary { color: #122e35; }
 .tab-btn, .btn-add, .cta-secondary { min-height: 44px; }
@@ -1259,7 +1259,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
           <div>
             <h2 class="sec-title">Услуги и стоимость производства</h2>
             <p class="sec-lead">
-              Добавьте нужные услуги в смету. Корпоративное видео рассчитываем по задаче, хронометражу и исходным материалам.
+              Выберите услуги, чтобы увидеть примерную стоимость. Корпоративное видео рассчитываем по задаче, хронометражу и исходным материалам.
             </p>
           </div>
         </div>
@@ -1275,15 +1275,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
       </div>
     </section>
 
-    <!-- КОНФИГУРАТОР СМЕТЫ -->
+    <!-- КАЛЬКУЛЯТОР СТОИМОСТИ -->
     <section id="calculator" class="sec-block">
       <div class="container">
         <div class="sec-head">
-          <div class="mono-tag">02 · КОНФИГУРАТОР СМЕТЫ</div>
+          <div class="mono-tag">02 · КАЛЬКУЛЯТОР СТОИМОСТИ</div>
           <div>
             <h2 class="sec-title">Соберите бюджет проекта онлайн</h2>
             <p class="sec-lead">
-              Отметьте нужные форматы и дополнительные опции к видео. Готовую смету можно скопировать в буфер или сразу отправить нам в Telegram.
+              Выберите форматы и дополнительные опции к видео. Расчёт можно скопировать или обсудить с нами в Telegram.
             </p>
           </div>
         </div>
@@ -1294,9 +1294,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
             <div id="addons-list"></div>
           </div>
 
-          <aside class="summary-box" aria-label="Итоговая смета">
+          <aside class="summary-box" aria-label="Выбранные услуги и стоимость">
             <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span class="mono-tag">ВАША СМЕТА</span>
+              <span class="mono-tag">ВАШ ВЫБОР</span>
               <button type="button" id="clear-cart-btn" style="background:none;border:0;color:var(--mid);font:400 11px 'IBM Plex Mono',monospace;text-decoration:underline;cursor:pointer;">
                 Очистить
               </button>
@@ -1305,19 +1305,19 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
             <div id="sum-items" class="sum-items"><div style="font-size: 13px; color: var(--mid); padding: 18px 0;">Добавьте услуги из каталога выше или отметьте опции слева.</div></div>
 
             <div class="sum-total-row">
-              <span style="font-size: 13px; color: var(--mid);">Итого к расчёту:</span>
+              <span style="font-size: 13px; color: var(--mid);">Примерная стоимость:</span>
               <span id="sum-total-val" class="sum-total-val" aria-live="polite">0 ₽</span>
             </div>
 
             <a id="tg-send-btn" href="https://t.me/RMED_AI" target="_blank" rel="noopener noreferrer" class="cta-primary">
-              <span>Отправить смету в Telegram →</span>
+              <span>Обсудить в Telegram →</span>
             </a>
 
             <button type="button" id="copy-brief-btn" class="cta-secondary">
-              Скопировать текст сметы
+              Скопировать расчёт
             </button>
             <div id="copy-status" style="font:400 11px 'IBM Plex Mono',monospace; color:var(--ink); text-align:center; margin-top:10px; opacity:0; transition:opacity .2s;">
-              Смета скопирована в буфер обмена
+              Расчёт скопирован
             </div>
           </aside>
         </div>
@@ -1341,7 +1341,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
           <div class="step-card">
             <div class="step-num">ШАГ 01</div>
             <div class="step-title">Бриф и задача</div>
-            <p class="step-desc">Обсуждаем продукт, площадку размещения, хронометраж и референсы. Фиксируем точную смету и сроки.</p>
+            <p class="step-desc">Обсуждаем продукт, площадку размещения, хронометраж и референсы. Согласовываем стоимость и сроки.</p>
           </div>
           <div class="step-card">
             <div class="step-num">ШАГ 02</div>
@@ -1427,7 +1427,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 10px;">
           <button type="button" id="cm-add-calc" class="cta-primary" style="flex: 1; min-width: 220px;">
-            Добавить формат в смету
+            Добавить формат к проекту
           </button>
           <a id="cm-tg-direct" href="https://t.me/RMED_AI" target="_blank" rel="noopener noreferrer" class="cta-secondary" style="flex: 1; min-width: 220px; margin-top: 0; text-decoration: none;">
             Обсудить похожий проект в Telegram
@@ -1453,7 +1453,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
             <span class="mono-tag">→</span>
           </a>
           <a href="#calculator" class="menu-link-item" data-menu-nav="">
-            <span>02 · Калькулятор сметы проекта</span>
+            <span>02 · Калькулятор стоимости</span>
             <span class="mono-tag">→</span>
           </a>
           <a href="#process" class="menu-link-item" data-menu-nav="">
@@ -1556,6 +1556,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
       {
         title: '3D-Родстер · Авто-ролик',
         src: 'designs/roadster-3d-car-landing.mp4',
+        poster: 'assets/portfolio/roadster.webp',
         category: 'AI-Видео / Авто',
         format: 'Рекламный Reels · 30 сек',
         term: '2–3 дня',
@@ -1566,6 +1567,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
       {
         title: 'AI-Аватар · Живой портрет',
         src: 'aaaf/living-portrait-hero.mp4',
+        poster: 'assets/portfolio/living-portrait.webp',
         category: 'AI-Аватары',
         format: 'Говорящий AI-аватар · 15 сек',
         term: '1 день',
@@ -1576,6 +1578,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
       {
         title: 'Партиклы · Цифровой образ',
         src: 'aaaf/oraciteslArea.mp4',
+        poster: 'assets/portfolio/particles.webp',
         category: 'CGI / AI-Видео',
         format: 'Кинематографичный ролик · 15–20 сек',
         term: '2 дня',
@@ -1586,6 +1589,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
       {
         title: 'CGI-Медуза · Арт-визуал',
         src: 'aaaf/medusa-jellyfish-hero.mp4',
+        poster: 'assets/portfolio/medusa.webp',
         category: 'AI-Видео / Reels',
         format: 'AI-видео · 15 секунд',
         term: '1–2 дня',
@@ -1596,6 +1600,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
       {
         title: 'Ink Reveal · AI-Фото и дизайн',
         src: 'designs/ink-reveal-hover.mp4',
+        poster: 'assets/portfolio/ink-reveal.webp',
         category: 'AI-Фото / Брендинг',
         format: 'Фотосессия · 20 кадров',
         term: '1–2 дня',
@@ -1606,6 +1611,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
       {
         title: 'Космос · Рекламный ролик',
         src: 'designs/space-voyage-video.mp4',
+        poster: 'assets/portfolio/space-voyage.webp',
         category: 'AI-Видео / Запуск',
         format: 'Рекламный Reels · 60 сек',
         term: '3–4 дня',
@@ -1616,6 +1622,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
       {
         title: 'Helion · 3D-Лендинг',
         src: 'designs/helion-dispatch-landing.mp4',
+        poster: 'assets/portfolio/helion.webp',
         category: 'Лендинги и 3D-Веб',
         format: 'Лендинг + 3D-анимация',
         term: '4–6 дней',
@@ -1626,6 +1633,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
       {
         title: 'Honey Bee · Промо-кампания',
         src: 'designs/honey-bee-melli-landing.mp4',
+        poster: 'assets/portfolio/honey-bee.webp',
         category: 'AI-Видео и промо',
         format: 'AI-видео · 15 секунд',
         term: '1–2 дня',
@@ -1696,17 +1704,37 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
     /* ---------- TWO-SIDED VIDEO CARDS + CUSTOM SHADER ---------- */
     const CARD_W = 2.1, CARD_H = 1.32, GAP = 0.03, STEP = CARD_W + GAP, NX = 28, NY = 3;
     const vs = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-    const fs = `uniform sampler2D map;uniform vec2 cover;uniform float aspect,ready,radius;varying vec2 vUv;
+    const fs = `uniform sampler2D map;uniform vec2 cover;uniform float aspect,radius;varying vec2 vUv;
     void main(){
       vec2 q=(abs(vUv-.5)-.5)*vec2(aspect,1.)+radius;
       float d=length(max(q,0.))+min(max(q.x,q.y),0.)-radius;
       float px=fwidth(d),a=1.-smoothstep(-px,px,d);
       if(a<.01)discard;
       vec2 uv=vUv;if(!gl_FrontFacing)uv.x=1.-uv.x;
-      vec3 c=mix(vec3(.075),texture2D(map,(uv-.5)*cover+.5).rgb,ready);
+      vec3 c=texture2D(map,(uv-.5)*cover+.5).rgb;
       float edge=smoothstep(-.012-px,-.012,d);
       gl_FragColor=vec4(mix(c,vec3(1.),edge*.12),a);
     }`;
+
+    const stillPreviews = matchMedia('(max-width: 760px), (pointer: coarse)');
+    const posterLoader = new THREE.TextureLoader();
+
+    function showCardTexture(card, texture, width, height) {
+      if (!texture || !width || !height) return;
+      const sourceAspect = width / height;
+      const cardAspect = CARD_W / CARD_H;
+      card.mat.uniforms.map.value = texture;
+      card.mat.uniforms.cover.value.set(
+        sourceAspect > cardAspect ? cardAspect / sourceAspect : 1,
+        sourceAspect > cardAspect ? 1 : sourceAspect / cardAspect
+      );
+      card.mat.visible = true;
+    }
+
+    function showCardPoster(card) {
+      const texture = card.poster;
+      if (texture) showCardTexture(card, texture, texture.image.width, texture.image.height);
+    }
 
     const cards = WORK.map((item, i) => {
       const v = document.createElement('video');
@@ -1731,11 +1759,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
         fragmentShader: fs,
         transparent: true,
         side: THREE.DoubleSide,
+        visible: false,
         uniforms: {
           map: { value: tex },
           cover: { value: new THREE.Vector2(1, 1) },
           aspect: { value: CARD_W / CARD_H },
-          ready: { value: 0 },
           radius: { value: 0.018 }
         }
       });
@@ -1744,14 +1772,26 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
       mesh.frustumCulled = false;
       scene.add(mesh);
 
-      const c = { i, item, title: item.title, v, tex, geo, mat, mesh, rect: null };
-      v.addEventListener('loadeddata', () => {
-        const va = v.videoWidth / v.videoHeight;
-        const ca = CARD_W / CARD_H;
-        mat.uniforms.cover.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
-        mat.uniforms.ready.value = 1;
+      const c = { i, item, title: item.title, v, tex, geo, mat, mesh, rect: null, poster: null, playRequested: false };
+      posterLoader.load(item.poster, texture => {
+        texture.colorSpace = THREE.NoColorSpace;
+        c.poster = texture;
+        if (!c.mat.visible || stillPreviews.matches || v.paused) showCardPoster(c);
       });
+      v.addEventListener('playing', () => {
+        if (!stillPreviews.matches) showCardTexture(c, tex, v.videoWidth, v.videoHeight);
+      });
+      v.addEventListener('error', () => showCardPoster(c));
       return c;
+    });
+
+    stillPreviews.addEventListener('change', () => {
+      if (!stillPreviews.matches) return;
+      for (const card of cards) {
+        card.v.pause();
+        card.playRequested = false;
+        showCardPoster(card);
+      }
     });
 
     /* ---------- RESPONSIVE LAYOUT & GRID (3X2 DESKTOP / 2X3 MOBILE) ---------- */
@@ -1971,14 +2011,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
       if (Math.abs(target - p) < 0.00005) p = target;
       if (heroInView) render();
       for (const card of cards) {
-        if (heroInView && card.mesh.visible && !document.hidden) {
-          if (!card.v.hasAttribute('src')) {
-            card.v.src = R2 + card.item.src;
-            card.v.play().catch(() => {});
-          } else if (card.v.paused && card.v.readyState >= 2 && !card.v.error) {
-            card.v.play().catch(() => {});
-          }
-        } else if (!card.v.paused) card.v.pause();
+        const shouldPlay = !stillPreviews.matches && heroInView && card.mesh.visible && !document.hidden;
+        if (!shouldPlay) {
+          if (card.playRequested) card.v.pause();
+          card.playRequested = false;
+        } else if (!card.playRequested && !card.v.error) {
+          card.playRequested = true;
+          if (!card.v.hasAttribute('src')) card.v.src = R2 + card.item.src;
+          card.v.play().catch(() => showCardPoster(card));
+        }
       }
       requestAnimationFrame(loop);
     }
@@ -1986,7 +2027,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
     }
 
     /* =========================================================================
-       7. СТУДИЙНЫЙ ПРАЙС БЕЗ СКИДОК И КАЛЬКУЛЯТОР СМЕТЫ RMED AI
+       7. СТУДИЙНЫЙ ПРАЙС БЕЗ СКИДОК И КАЛЬКУЛЯТОР СТОИМОСТИ RMED AI
        ========================================================================= */
     const SERVICES = {
       video: [
@@ -2055,7 +2096,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
           </div>
           <div class="p-foot">
             <span class="p-val${item.price === null ? ' is-quote' : ''}">${priceLabel(item.price)}</span>
-            <button type="button" class="btn-add">${qty > 0 ? `В смете (${qty})` : '+ В смету'}</button>
+            <button type="button" class="btn-add">${qty > 0 ? `Выбрано (${qty})` : '+ Добавить'}</button>
           </div>
         `;
         card.querySelector('.btn-add').addEventListener('click', () => {
@@ -2156,7 +2197,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
         row.querySelector('.q-plus').addEventListener('click', () => changeCartQty(id, 1));
         list.append(row);
       }
-      const message = ['Здравствуйте, RMED AI! Собрал(а) смету на сайте:', ...lines, '', `Итого: ${totalLabel}`].join('\n');
+      const message = ['Здравствуйте, RMED AI! Хочу обсудить выбранные на сайте услуги:', ...lines, '', `Итого: ${totalLabel}`].join('\n');
       telegram.href = `https://t.me/RMED_AI?text=${encodeURIComponent(message)}`;
     }
 
@@ -2179,7 +2220,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
 
     $('copy-brief-btn').addEventListener('click', () => {
       const summary = quoteTotals();
-      const lines = ['Смета проекта RMED AI:', ...summary.lines, '', `Итого: ${summary.totalLabel}`];
+      const lines = ['Расчёт стоимости проекта RMED AI:', ...summary.lines, '', `Итого: ${summary.totalLabel}`];
 
       const ta = document.createElement('textarea');
       ta.value = lines.join('\n');
@@ -2207,6 +2248,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
       $('cm-term').textContent = item.term;
       $('cm-price').textContent = `${item.price.toLocaleString('ru-RU')} ₽`;
       $('cm-tg-direct').href = `https://t.me/RMED_AI?text=${encodeURIComponent(`Здравствуйте, RMED AI! Интересует похожий проект: ${item.title} (${item.format}, ${item.price.toLocaleString('ru-RU')} ₽)`)}`;
+      cmVideo.poster = item.poster;
       cmVideo.src = R2 + item.src;
       cmVideo.play().catch(() => {});
       caseModal.classList.add('open');
@@ -2275,16 +2317,15 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
       if (!fallback.hidden) return;
       for (const item of WORK) {
         const card = document.createElement('button');
-        const video = document.createElement('video');
+        const image = document.createElement('img');
         const label = document.createElement('span');
         card.type = 'button';
-        video.preload = 'metadata';
-        video.muted = true;
-        video.playsInline = true;
-        video.src = R2 + item.src + '#t=0.25';
-        video.setAttribute('aria-hidden', 'true');
+        image.src = item.poster;
+        image.alt = '';
+        image.loading = 'lazy';
+        image.decoding = 'async';
         label.textContent = item.title;
-        card.append(video, label);
+        card.append(image, label);
         card.addEventListener('click', () => openCaseModal(item));
         $('portfolio-images').append(card);
       }
