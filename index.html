@@ -1192,6 +1192,20 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
 
 </style>
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEEUlEQVR4nO2WTWyUVRSG33Pv/eavHWBsS3/GptCKIDFsREUNMjFBV0KIYSEx8WejCzQajSxMdIGasEHDRmWFMYZIoguDGhPFKaihKKkkyFCBgmDBttOf+e3MN/ee46JfAwkzVTZ207O9Oe/7nPfe736XPC8iWMBSC2m+CLAIsAgAAGa+RUXwH1wbHUgkQqK8EDyjEAtriUS0FEoOR09OdIyMVdcQQURAc31akXUsZlVP86mZio3+NVq5kwgscvPAdQEIEAFIa5R3Pt507wP3LI90ruoEyMPQ+WLuu+PZzDc/Zl2+aFsC8+vQCtaxmO42L/PBa73dL+0dvjqrSRDcfOfNm4AIqXzRloeG89U9h3KD6cF8+9nh4gpm2dAgMcsM076MMm/tiHc0Gz9RKNvJQK2ux7wALKI0SfORX/OZr3/IR42mErNEPUM1ZpBj0bOBBeYC09qMzM5HTY9mG7s8UnDCTI3t//0QErN4Z6/UprfcH4t+8krL+m0bov01K96NkhSYJ2Jy5umHpGc0x2P7Dpf6c7mydo7nNaibgARTMSM2Pm2zI1lrvhyorU7EVWbXE/FNSiH9+c8zKa3gWAARmKUR/n3r3XblRMFMHfzFRQmyOnOhUMyVXTwQpXpeDRNQBAeAzl11f04WOcaC8J4vSm3fn6qcfXPHstT2jU1px9CKgKVhPp3q9fsmSjR+8ISiag3tAOjEUDVTrkjLjUP9pwRurNNXXCmb514AUvGldfehAmJRM/Tuc20ppU36s3QudV+ytrowo0aPXfYiNYd2Ati3lDg3SucA6Fn/WwTgILI/Rmxr2ccSAKQItuJL6xsfT3E0as6/v7Mz5YV0/7f9Y1IU01dzaCeCE4EGoCzpJY2PX5B0owUKOuMeT2iSfAClFcGVfVn+6v5s85HfShc+fH3lps2PJNWMj26jyZ+7bIymyroeM3Vd7hYB5lqSS1y4KSSTc1As0ErBlSrc8cLeq9H0ycLFA++sefjZrcm0dRIymiwAhDSKa5Kqy2iUA8W6UTQECGLkO7r0imUxKiiCJQULQJihlSJXKLuup3YPe8cGpi99tGdd6pktybR14ikijoZkqrUJfc0RygIA0a0BCAAYTTN93eH2lvjsd86MEAAigmMWpRS56aK9ffuuM3rg+MSV/W/flXpyc2uaRVQ8jGlxVmkF1zDlRgBzG6YIHI+HixvXen3ruqX/tphkiFAN0iFm0VqRm8zXure9PIijP41e2vdiV+qx9U1HSVy1VLJwrvH+AwDVexXP/YwiHk2+93wLRVBNXBsrY2Tcx8W/3fmLWTVyOac7Sz6tAgCtyDkWszzhDR/YlYwZW+n49Ktr49avtR0+ExrOzaCXAJY6A9cF+D9rwR8kiwCLAIsACw7wDwHu7KrmABTNAAAAAElFTkSuQmCC">
+<style>
+.acts #globe-launch { display: none; }
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .acts #globe-launch { display: inline-flex; border-color: #a1ffdc; color: #a1ffdc; }
+  .acts #globe-launch:hover, .acts #globe-launch:focus-visible { background: #a1ffdc; color: #101413; }
+}
+#globe-view { margin: auto; padding: 0; width: min(96vw, 1800px); height: 94vh; max-height: 100dvh; border: 1px solid #525551; border-radius: 15px; background: #101112; color: #f4f1ea; }
+#globe-view[open] { display: flex; flex-direction: column; }
+#globe-view::backdrop { background: rgba(0,0,0,.92); }
+#globe-view header { display: flex; align-items: center; gap: 20px; padding: 12px 18px; font-size: 15px; }
+#globe-view header a { margin-left: auto; color: inherit; text-decoration: underline; }
+#globe-view button { cursor: pointer; border: 1px solid #747774; border-radius: 20px; background: transparent; padding: 7px 14px; color: inherit; font: inherit; }
+#globe-view iframe { border: 0; width: 100%; flex: 1; background: #101112; }
+</style>
 </head>
 <body>
 <div class="aurora-backdrop" aria-hidden="true"><canvas id="aurora"></canvas></div>
@@ -1228,6 +1242,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
         </div>
 
         <nav class="acts" aria-label="Быстрые действия">
+          <button type="button" id="globe-launch" aria-haspopup="dialog" aria-controls="globe-view">3D-ГЛОБУС</button>
           <a href="https://t.me/RMED_AI" target="_blank" rel="noopener noreferrer"><i></i>TELEGRAM</a>
           <button type="button" id="open-menu-btn">МЕНЮ<b></b></button>
         </nav>
@@ -2411,5 +2426,28 @@ function animateAurora(reduceMotion) {
 }
 
   </script>
+<dialog id="globe-view" aria-labelledby="globe-heading">
+  <header><strong id="globe-heading">3D-глобус стилей</strong><a href="https://cpp-3d-styles.petergostev.chatgpt.site/" target="_blank" rel="noopener noreferrer">В отдельной вкладке</a><button type="button" autofocus>Закрыть</button></header>
+</dialog>
+<script>
+(() => {
+  const panel = document.getElementById('globe-view');
+  const launch = document.getElementById('globe-launch');
+  launch.addEventListener('click', () => {
+    if (panel.open) return;
+    panel.showModal();
+    const frame = document.createElement('iframe');
+    frame.title = 'C++ 3D Styles — вращающийся глобус';
+    frame.allow = 'autoplay; fullscreen';
+    frame.src = panel.querySelector('a').href;
+    panel.append(frame);
+  });
+  panel.querySelector('button').addEventListener('click', () => panel.close());
+  panel.addEventListener('close', () => {
+    panel.querySelector('iframe')?.remove();
+    launch.focus({preventScroll: true});
+  });
+})();
+</script>
 </body>
 </html>
