@@ -1204,7 +1204,32 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
 #globe-view header { display: flex; align-items: center; gap: 20px; padding: 12px 18px; font-size: 15px; }
 #globe-view header a { margin-left: auto; color: inherit; text-decoration: underline; }
 #globe-view button { cursor: pointer; border: 1px solid #747774; border-radius: 20px; background: transparent; padding: 7px 14px; color: inherit; font: inherit; }
-#globe-view iframe { border: 0; width: 100%; flex: 1; background: #101112; }
+#style-menu-launch { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; background: transparent; }
+#globe-view[open] { overflow: hidden; }
+#globe-view [hidden] { display: none !important; }
+#globe-view .style-header { flex: 0 0 auto; justify-content: space-between; gap: 12px; border-bottom: 1px solid #525551; }
+#globe-view .style-header strong { font-size: clamp(15px, 2vw, 21px); }
+#globe-view .style-body { padding: clamp(14px, 3vw, 32px); overflow: auto; overscroll-behavior: contain; }
+#globe-view .style-intro { margin: 0 0 18px; color: #c9cac4; }
+#globe-view .style-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+#globe-view .style-tile { text-align: left; display: flex; flex-direction: column; min-width: 0; overflow: hidden; padding: 0; border-radius: 12px; background: #1b201d; }
+#globe-view .style-tile:hover, #globe-view .style-tile:focus-visible { border-color: #a1ffdc; outline: 1px solid #a1ffdc; outline-offset: 2px; }
+#globe-view .style-art { display: block; width: 100%; aspect-ratio: 3 / 2; background-color: #25322c; background-size: 200% 200%; background-repeat: no-repeat; }
+#globe-view .style-art[data-atlas="a"] { background-image: url('/assets/styles/rmed-styles-a.webp'); }
+#globe-view .style-art[data-atlas="b"] { background-image: url('/assets/styles/rmed-styles-b.webp'); }
+#globe-view .style-art[data-quadrant="0"] { background-position: left top; }
+#globe-view .style-art[data-quadrant="1"] { background-position: right top; }
+#globe-view .style-art[data-quadrant="2"] { background-position: left bottom; }
+#globe-view .style-art[data-quadrant="3"] { background-position: right bottom; }
+#globe-view .style-meta { display: grid; gap: 6px; padding: clamp(9px, 1.5vw, 15px); }
+#globe-view .style-category { color: #a1ffdc; font-size: 12px; }
+#globe-view .style-description, #style-preview-description { color: #c9cac4; font-size: 14px; line-height: 1.4; }
+#globe-view .style-preview { max-width: min(940px, 106vh); margin: 0 auto; }
+#globe-view .style-preview .style-art { border-radius: 12px; margin: 14px 0; }
+#globe-view .style-preview h3 { margin: 0 0 8px; }
+#globe-view .style-archive { display: inline-block; margin-top: 20px; color: #b9c9bf; text-underline-offset: 4px; font-size: 13px; }
+@media (max-width: 870px) { #globe-view .style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; } }
+@media (max-width: 440px) { #globe-view .style-description { display: none; } }
 </style>
 </head>
 <body>
@@ -1463,6 +1488,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid #a1ffdc; outline-offs
             <span>00 · Шоурум работ (3D-лента)</span>
             <span class="mono-tag">→</span>
           </a>
+          <button type="button" id="style-menu-launch" class="menu-link-item" aria-haspopup="dialog" aria-controls="globe-view">
+            <span>Каталог визуальных стилей</span><span class="mono-tag" aria-hidden="true">→</span>
+          </button>
           <a href="#services" class="menu-link-item" data-menu-nav="">
             <span>01 · Услуги и фиксированный прайс</span>
             <span class="mono-tag">→</span>
@@ -2429,26 +2457,108 @@ function animateAurora(reduceMotion) {
 
   </script>
 <dialog id="globe-view" aria-labelledby="globe-heading">
-  <header><strong id="globe-heading">Каталог 3D-стилей</strong><a href="https://cpp-3d-styles.petergostev.chatgpt.site/" target="_blank" rel="noopener noreferrer">Внешнее демо ↗</a><button type="button" autofocus>Закрыть</button></header>
+  <header class="style-header"><strong id="globe-heading">Каталог визуальных стилей</strong><button type="button" id="style-close" autofocus>Закрыть</button></header>
+  <div class="style-body">
+    <section id="style-overview" aria-label="Подборка RMED AI">
+      <p class="style-intro">Восемь направлений RMED AI для видео, рекламы и 3D. Нажмите на работу, чтобы рассмотреть её крупнее.</p>
+      <div class="style-grid">
+      <button type="button" class="style-tile" data-atlas="a" data-quadrant="0">
+        <span class="style-art" data-atlas="a" data-quadrant="0" role="img" aria-label="Кинематограф: холодный берег и яркое красное солнце"></span>
+        <span class="style-meta"><span class="style-category">Кино</span><strong>Обсерватория над морем</strong><span class="style-description">Красное солнце, мокрый бетон и силуэт на краю утёса.</span></span>
+      </button>
+      <button type="button" class="style-tile" data-atlas="a" data-quadrant="1">
+        <span class="style-art" data-atlas="a" data-quadrant="1" role="img" aria-label="Предметное фото флакона в брызгах воды"></span>
+        <span class="style-meta"><span class="style-category">Предметная реклама</span><strong>Амбра на воде</strong><span class="style-description">Парфюм в янтарном стекле на фоне кобальтовой воды.</span></span>
+      </button>
+      <button type="button" class="style-tile" data-atlas="a" data-quadrant="2">
+        <span class="style-art" data-atlas="a" data-quadrant="2" role="img" aria-label="Изометрический разрез промышленного насоса"></span>
+        <span class="style-meta"><span class="style-category">Промышленная 3D-графика</span><strong>Механика в разрезе</strong><span class="style-description">Прозрачные слои показывают устройство насоса и путь потока.</span></span>
+      </button>
+      <button type="button" class="style-tile" data-atlas="a" data-quadrant="3">
+        <span class="style-art" data-atlas="a" data-quadrant="3" role="img" aria-label="Зимняя миниатюра с курьером на скутере"></span>
+        <span class="style-meta"><span class="style-category">Миниатюра</span><strong>Курьер в зимнем городе</strong><span class="style-description">Рукотворный снежный мир, фонари и крошечный жёлтый скутер.</span></span>
+      </button>
+      <button type="button" class="style-tile" data-atlas="b" data-quadrant="0">
+        <span class="style-art" data-atlas="b" data-quadrant="0" role="img" aria-label="Сюрреалистический зал с космонавтом и медузой"></span>
+        <span class="style-meta"><span class="style-category">Сюрреализм</span><strong>Медуза в галерее</strong><span class="style-description">Космонавт идёт по затопленному залу, над водой парит прозрачная медуза.</span></span>
+      </button>
+      <button type="button" class="style-tile" data-atlas="b" data-quadrant="1">
+        <span class="style-art" data-atlas="b" data-quadrant="1" role="img" aria-label="Модная съёмка в кобальтовых и лаймовых тонах"></span>
+        <span class="style-meta"><span class="style-category">Fashion</span><strong>Электрический кобальт</strong><span class="style-description">Скульптурный силуэт, кобальтовая ткань и лаймовый акцент.</span></span>
+      </button>
+      <button type="button" class="style-tile" data-atlas="b" data-quadrant="2">
+        <span class="style-art" data-atlas="b" data-quadrant="2" role="img" aria-label="Абстрактное фиолетовое кольцо из жидкого металла"></span>
+        <span class="style-meta"><span class="style-category">Визуальные эффекты</span><strong>Кольцо из феррожидкости</strong><span class="style-description">Фиолетовый свет, жидкий металл и парящие частицы.</span></span>
+      </button>
+      <button type="button" class="style-tile" data-atlas="b" data-quadrant="3">
+        <span class="style-art" data-atlas="b" data-quadrant="3" role="img" aria-label="Красный трамвай на зимней гравюре"></span>
+        <span class="style-meta"><span class="style-category">Иллюстрация</span><strong>Последний трамвай</strong><span class="style-description">Снежные крыши и красный трамвай в фактуре цветной гравюры.</span></span>
+      </button>
+      </div>
+      <a class="style-archive" href="https://cpp-3d-styles.petergostev.chatgpt.site/" target="_blank" rel="noopener noreferrer">Открыть сторонний архив анимаций ↗</a>
+    </section>
+    <section id="style-preview" class="style-preview" aria-labelledby="style-preview-title" hidden>
+      <button type="button" id="style-back">← Все стили</button>
+      <div id="style-preview-art" class="style-art" role="img"></div>
+      <h3 id="style-preview-title"></h3>
+      <p id="style-preview-description"></p>
+    </section>
+  </div>
 </dialog>
 <script>
 (() => {
   const panel = document.getElementById('globe-view');
   const launch = document.getElementById('globe-launch');
-  launch.addEventListener('click', () => {
+  const mobileLaunch = document.getElementById('style-menu-launch');
+  const mainMenu = document.getElementById('menu-modal');
+  const overview = document.getElementById('style-overview');
+  const preview = document.getElementById('style-preview');
+  const close = document.getElementById('style-close');
+  const back = document.getElementById('style-back');
+  const body = panel.querySelector('.style-body');
+  const picture = document.getElementById('style-preview-art');
+  let activeTile = null;
+  let previousScroll = 0;
+  let opener = launch;
+
+  function showOverview() {
+    preview.hidden = true;
+    overview.hidden = false;
+    body.scrollTop = previousScroll;
+    if (activeTile && panel.open) activeTile.focus({preventScroll: true});
+  }
+  function showCatalog(event) {
     if (panel.open) return;
+    opener = event.currentTarget === mobileLaunch ? document.getElementById('open-menu-btn') : launch;
+    mainMenu.classList.remove('open');
+    activeTile = null;
+    previousScroll = 0;
+    showOverview();
     panel.showModal();
-    const frame = document.createElement('iframe');
-    frame.title = 'C++ 3D Styles — вращающийся глобус';
-    frame.allow = 'autoplay; fullscreen';
-    frame.src = panel.querySelector('a').href;
-    panel.append(frame);
+  }
+  launch.addEventListener('click', showCatalog);
+  mobileLaunch.addEventListener('click', showCatalog);
+  for (const tile of panel.querySelectorAll('.style-tile')) {
+    tile.addEventListener('click', () => {
+      activeTile = tile;
+      previousScroll = body.scrollTop;
+      picture.dataset.atlas = tile.dataset.atlas;
+      picture.dataset.quadrant = tile.dataset.quadrant;
+      picture.setAttribute('aria-label', tile.querySelector('.style-art').getAttribute('aria-label'));
+      document.getElementById('style-preview-title').textContent = tile.querySelector('strong').textContent;
+      document.getElementById('style-preview-description').textContent = tile.querySelector('.style-description').textContent;
+      overview.hidden = true;
+      preview.hidden = false;
+      body.scrollTop = 0;
+      back.focus({preventScroll: true});
+    });
+  }
+  back.addEventListener('click', showOverview);
+  close.addEventListener('click', () => panel.close());
+  panel.addEventListener('cancel', (event) => {
+    if (!preview.hidden) { event.preventDefault(); showOverview(); }
   });
-  panel.querySelector('button').addEventListener('click', () => panel.close());
-  panel.addEventListener('close', () => {
-    panel.querySelector('iframe')?.remove();
-    launch.focus({preventScroll: true});
-  });
+  panel.addEventListener('close', () => opener.focus({preventScroll: true}));
 })();
 </script>
 </body>
