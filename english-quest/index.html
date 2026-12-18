@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Остров Кубиков — Английский квест</title>
+<style>
+  :root {
+    --bg: #e8f4fc;
+    --panel: #ffffff;
+    --ink: #1e293b;
+    --muted: #64748b;
+    --blue: #2563eb;
+    --blue-dark: #1d4ed8;
+    --red: #ef4444;
+    --red-dark: #b91c1c;
+    --green: #22c55e;
+    --green-dark: #15803d;
+    --yellow: #f59e0b;
+    --yellow-dark: #b45309;
+    --stone: #cbd5e1;
+    --stone-dark: #94a3b8;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 55%, #dcfce7 100%);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .app {
+    width: 100%;
+    max-width: 680px;
+    padding: 12px 14px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  /* Header */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: var(--panel);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 0 rgba(15, 23, 42, 0.1);
+  }
+  .brand { font-weight: 800; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+  .cube-icon {
+    width: 24px; height: 24px; border-radius: 6px;
+    background: var(--blue); box-shadow: inset -4px -4px 0 rgba(0,0,0,0.2);
+    display: inline-block;
+  }
+  .top-actions { display: flex; gap: 8px; }
+  .btn-small {
+    border: none; border-radius: 10px; padding: 8px 12px;
+    font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    background: #f1f5f9; color: var(--ink);
+    box-shadow: 0 3px 0 #cbd5e1;
+  }
+  .btn-small:active { transform: translateY(2px); box-shadow: 0 1px 0 #cbd5e1; }
+  .btn-small.muted-on { background: #fee2e2; color: #991b1b; box-shadow: 0 3px 0 #fca5a5; }
+
+  /* Progress dots */
+  .progress-bar {
+    display: flex; gap: 6px; justify-content: center; padding: 2px 0;
+  }
+  .dot {
+    height: 10px; flex: 1; max-width: 60px; border-radius: 99px;
+    background: rgba(255,255,255,0.7); border: 2px solid #94a3b8;
+    transition: background 0.3s;
+  }
+  .dot.done { background: var(--green); border-color: var(--green-dark); }
+  .dot.now { background: var(--yellow); border-color: var(--yellow-dark); }
+
+  /* World viewport */
+  .scene {
+    background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 65%, #38bdf8 65%, #0284c7 100%);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: 0 6px 0 rgba(15, 23, 42, 0.12);
+    position: relative;
+    overflow: hidden;
+    min-height: 170px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .scene-label {
+    position: absolute; top: 10px; left: 12px;
+    background: rgba(255,255,255,0.88); padding: 4px 10px;
+    border-radius: 99px; font-size: 0.8rem; font-weight: 700;
+  }
+  .world-svg { width: 100%; height: 135px; display: block; }
+
+  /* Main card */
+  .card {
+    background: var(--panel);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: 0 6px 0 rgba(15, 23, 42, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .instruction {
+    font-size: 1.15rem; font-weight: 700; line-height: 1.35; margin: 0;
+  }
+  .sub-hint {
+    font-size: 0.92rem; color: var(--muted); margin: 0; line-height: 1.35;
+  }
+
+  /* Audio controls */
+  .audio-row {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  }
+  .btn-audio {
+    border: none; border-radius: 14px; padding: 12px 16px;
+    font-size: 1rem; font-weight: 800; cursor: pointer;
+    background: #eff6ff; color: var(--blue-dark);
+    box-shadow: 0 4px 0 #bfdbfe;
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 52px;
+  }
+  .btn-audio:active { transform: translateY(2px); box-shadow: 0 2px 0 #bfdbfe; }
+  .btn-audio.slow { background: #fef3c7; color: #92400e; box-shadow: 0 4px 0 #fde68a; }
+
+  /* Interactive blocks & choices */
+  .grid-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+  }
+  .voxel-btn {
+    border: none; border-radius: 16px; padding: 16px 12px;
+    min-height: 76px; cursor: pointer; font-weight: 900;
+    font-size: 1.25rem; color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    transition: transform 0.1s;
+    position: relative;
+  }
+  .voxel-btn:active { transform: translateY(3px); }
+  .v-blue { background: var(--blue); box-shadow: 0 6px 0 var(--blue-dark); }
+  .v-red { background: var(--red); box-shadow: 0 6px 0 var(--red-dark); }
+  .v-green { background: var(--green); box-shadow: 0 6px 0 var(--green-dark); }
+  .v-yellow { background: var(--yellow); box-shadow: 0 6px 0 var(--yellow-dark); }
+  .v-stone { background: #f8fafc; color: var(--ink); border: 3px solid var(--stone); box-shadow: 0 6px 0 var(--stone-dark); }
+  .voxel-btn.selected { outline: 4px solid #0f172a; outline-offset: 2px; }
+  .voxel-btn.correct { outline: 4px solid var(--green-dark); }
+
+  .mini-cubes { display: flex; gap: 6px; justify-content: center; }
+  .mini-cube {
+    width: 26px; height: 26px; border-radius: 6px;
+    box-shadow: inset -4px -4px 0 rgba(0,0,0,0.22);
+    border: 2px solid rgba(255,255,255,0.6);
+  }
+
+  /* Primary action button */
+  .btn-primary {
+    border: none; border-radius: 16px; padding: 16px 20px;
+    font-size: 1.1rem; font-weight: 800; cursor: pointer;
+    background: var(--green); color: #fff;
+    box-shadow: 0 6px 0 var(--green-dark);
+    min-height: 58px; width: 100%;
+  }
+  .btn-primary:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--green-dark); }
+  .btn-primary:disabled { background: var(--stone); box-shadow: 0 4px 0 var(--stone-dark); cursor: not-allowed; }
+  .btn-secondary {
+    border: none; border-radius: 16px; padding: 14px 18px;
+    font-size: 1rem; font-weight: 800; cursor: pointer;
+    background: #e2e8f0; color: var(--ink);
+    box-shadow: 0 5px 0 #94a3b8;
+    min-height: 54px; width: 100%;
+  }
+
+  /* Feedback box */
+  .feedback {
+    padding: 12px 14px; border-radius: 12px; font-weight: 700; font-size: 0.98rem;
+    display: none; line-height: 1.35;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: #dcfce7; color: #166534; border: 2px solid #86efac; }
+  .feedback.try { background: #fef3c7; color: #92400e; border: 2px solid #fcd34d; }
+
+  /* Notice banner */
+  .notice {
+    font-size: 0.84rem; background: #fffbeb; color: #92400e;
+    border: 1px solid #fde68a; border-radius: 12px; padding: 8px 12px;
+    line-height: 1.35;
+  }
+
+  /* Parent modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+    display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 18px; max-width: 600px; width: 100%;
+    max-height: 88vh; overflow-y: auto; padding: 18px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .stat-box {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px;
+  }
+  .stat-box h4 { margin: 0 0 6px; font-size: 0.95rem; }
+  .pill {
+    display: inline-block; padding: 4px 10px; border-radius: 99px;
+    font-size: 0.82rem; font-weight: 700; margin: 3px 4px 3px 0;
+  }
+  .pill-ok { background: #dcfce7; color: #166534; }
+  .pill-hint { background: #fef3c7; color: #92400e; }
+  .pill-due { background: #fee2e2; color: #991b1b; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span class="cube-icon"></span> Остров Кубиков</div>
+    <div class="top-actions">
+      <button id="soundToggle" class="btn-small" onclick="toggleMute()">🔊 Звук: вкл</button>
+      <button class="btn-small" onclick="openParent()">👨‍👩‍👧 Родителям</button>
+    </div>
+  </div>
+
+  <div id="envNotice" class="notice" style="display:none;"></div>
+  <div id="progressBar" class="progress-bar"></div>
+
+  <!-- Cubic World Scene -->
+  <div class="scene">
+    <div class="scene-label" id="sceneLabel">Миссия 1: Сломанный мост</div>
+    <svg class="world-svg" viewBox="0 0 600 140" aria-label="Кубический остров и мост">
+      <!-- Left island -->
+      <rect x="0" y="90" width="160" height="50" fill="#16a34a"/>
+      <rect x="0" y="106" width="160" height="34" fill="#92400e"/>
+      <!-- Right island -->
+      <rect x="440" y="90" width="160" height="50" fill="#16a34a"/>
+      <rect x="440" y="106" width="160" height="34" fill="#92400e"/>
+      <!-- Flag on right island -->
+      <rect x="520" y="42" width="6" height="48" fill="#78350f"/>
+      <polygon points="526,42 566,54 526,66" fill="#f59e0b"/>
+      <!-- Bridge slots (4 sections: 165, 235, 305, 375) -->
+      <g id="bridgeSlots">
+        <rect id="slot0" x="166" y="90" width="64" height="26" rx="4" fill="rgba(255,255,255,0.35)" stroke="#fff" stroke-dasharray="6 4" stroke-width="2"/>
+        <rect id="slot1" x="236" y="90" width="64" height="26" rx="4" fill="rgba(255,255,255,0.35)" stroke="#fff" stroke-dasharray="6 4" stroke-width="2"/>
+        <rect id="slot2" x="306" y="90" width="64" height="26" rx="4" fill="rgba(255,255,255,0.35)" stroke="#fff" stroke-dasharray="6 4" stroke-width="2"/>
+        <rect id="slot3" x="376" y="90" width="64" height="26" rx="4" fill="rgba(255,255,255,0.35)" stroke="#fff" stroke-dasharray="6 4" stroke-width="2"/>
+      </g>
+      <!-- Cubic Avatar -->
+      <g id="avatar" transform="translate(65, 28)">
+        <!-- Legs -->
+        <rect x="10" y="46" width="10" height="16" rx="2" fill="#334155"/>
+        <rect x="24" y="46" width="10" height="16" rx="2" fill="#334155"/>
+        <!-- Body -->
+        <rect x="8" y="24" width="28" height="24" rx="4" fill="#0ea5e9"/>
+        <!-- Head -->
+        <rect x="9" y="2" width="26" height="22" rx="4" fill="#fde68a"/>
+        <!-- Helmet -->
+        <rect id="avatarHelmet" x="7" y="0" width="30" height="9" rx="3" fill="#2563eb"/>
+        <!-- Eyes -->
+        <rect x="15" y="11" width="4" height="4" fill="#0f172a"/>
+        <rect x="25" y="11" width="4" height="4" fill="#0f172a"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Dynamic Step Container -->
+  <div id="stage" class="card"></div>
+</div>
+
+<!-- Parent Dashboard Modal -->
+<div id="parentModal" class="modal-bg" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0;">Панель родителя</h3>
+      <button class="btn-small" onclick="closeParent()">Закрыть</button>
+    </div>
+    <div class="stat-box">
+      <h4>1. Вспоминает сам (без подсказки)</h4>
+      <div id="pIndependent">—</div>
+    </div>
+    <div class="stat-box">
+      <h4>2. Узнаёт (среди вариантов или с подсказкой)</h4>
+      <div id="pRecognized">—</div>
+    </div>
+    <div class="stat-box">
+      <h4>3. Пора повторить (интервалы 1 / 3 / 7 дней)</h4>
+      <div id="pDue">—</div>
+    </div>
+    <div class="stat-box">
+      <h4>Звук и офлайн-режим</h4>
+      <p id="pAudioInfo" style="margin:0; font-size:0.86rem; color:#475569; line-height:1.4;"></p>
+    </div>
+    <div class="row-2">
+      <button class="btn-small" onclick="simulateNextDay()">⏩ Симулировать +1 день</button>
+      <button class="btn-small" onclick="resetProgress()" style="color:#991b1b;">🗑 Сбросить прогресс</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   1. КОНФИГУРАЦИЯ КУРСА И АУДИО (легко расширять миссии)
+   ========================================================= */
+// Если вы запишете локальные mp3/ogg файлы, укажите пути здесь —
+// они автоматически заменят встроенный голос браузера (особенно важно для чистого звука буквы /b/).
+const LOCAL_AUDIO_MAP = {
+  // 'letter_B_sound': './audio/b_phoneme.mp3',
+  // 'blue': './audio/blue.mp3',
+};
+
+const ITEMS = {
+  'B_letter': { label: 'Буква B b', tts: 'B', type: 'letter' },
+  'blue':     { label: 'blue (синий)', tts: 'blue', type: 'word' },
+  'red':      { label: 'red (красный)', tts: 'red', type: 'word' },
+  'one':      { label: '1 — one', tts: 'one', type: 'number' },
+  'two':      { label: '2 — two', tts: 'two', type: 'number' },
+  'phrase_2red': { label: 'two red blocks', tts: 'two red blocks', type: 'phrase' }
+};
+
+/* =========================================================
+   2. ХРАНИЛИЩЕ ПРОГРЕССА (localStorage с защитой от сбоев)
+   ========================================================= */
+const STORAGE_KEY = 'cube_island_en_v1';
+let storageAvailable = true;
+
+function defaultState() {
+  return {
+    helmet: '#2563eb',
+    missionsDone: 0,
+    dayOffset: 0, // для проверки повторов в панели родителя
+    items: {}     // id: { recognized: 0, independent: 0, hintsUsed: 0, stage: 0, nextReviewDay: 0, listeningVerified: false }
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
+  } catch (e) {
+    storageAvailable = false;
+    return defaultState();
+  }
+}
+
+function saveState() {
+  if (!storageAvailable) return;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch (e) { storageAvailable = false; }
+}
+
+let state = loadState();
+let isMuted = false;
+let enVoice = null;
+let ttsReady = false;
+
+function currentDay() {
+  return Math.floor(Date.now() / 86400000) + (state.dayOffset || 0);
+}
+
+// Интервалы повтора: 1 день -> 3 дня -> 7 дней
+const REVIEW_INTERVALS = [1, 3, 7];
+
+function recordItem(id, { independent = false, withHint = false, listening = false }) {
+  if (!state.items[id]) {
+    state.items[id] = { recognized: 0, independent: 0, hintsUsed: 0, stage: 0, nextReviewDay: currentDay() + 1, listeningVerified: false };
+  }
+  const rec = state.items[id];
+  if (listening && !isMuted && ttsReady) rec.listeningVerified = true;
+
+  if (withHint) {
+    rec.hintsUsed++;
+    rec.recognized++;
+    rec.stage = 0;
+    rec.nextReviewDay = currentDay() + 1;
+  } else if (independent) {
+    rec.independent++;
+    rec.recognized++;
+    const interval = REVIEW_INTERVALS[Math.min(rec.stage, REVIEW_INTERVALS.length - 1)];
+    rec.nextReviewDay = currentDay() + interval;
+    rec.stage = Math.min(rec.stage + 1, REVIEW_INTERVALS.length - 1);
+  } else {
+    rec.recognized++;
+    rec.nextReviewDay = currentDay() + 1;
+  }
+  saveState();
+}
+
+/* =========================================================
+   3. ОЗВУЧКА (единый en-US голос + поддержка локальных записей)
+   ========================================================= */
+function initVoices() {
+  if (!('speechSynthesis' in window)) {
+    ttsReady = false;
+    updateEnvNotice();
+    return;
+  }
+  const voices = window.speechSynthesis.getVoices();
+  enVoice = voices.find(v => v.lang === 'en-US' && /Google|Samantha|Microsoft/i.test(v.name))
+         || voices.find(v => v.lang.startsWith('en-US'))
+         || voices.find(v => v.lang.startsWith('en'));
+  ttsReady = !!enVoice || voices.length > 0;
+  updateEnvNotice();
+}
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = initVoices;
+  initVoices();
+}
+
+function speak(text, { slow = false, audioKey = null } = {}) {
+  if (isMuted) return;
+  if (audioKey && LOCAL_AUDIO_MAP[audioKey]) {
+    const a = new Audio(LOCAL_AUDIO_MAP[audioKey]);
+    a.playbackRate = slow ? 0.75 : 1.0;
+    a.play().catch(() => {});
+    return;
+  }
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  if (enVoice) u.voice = enVoice;
+  u.rate = slow ? 0.65 : 0.92;
+  u.pitch = 1.05;
+  window.speechSynthesis.speak(u);
+}
+
+function toggleMute() {
+  isMuted = !isMuted;
+  const btn = document.getElementById('soundToggle');
+  btn.textContent = isMuted ? '🔇 Без звука' : '🔊 Звук: вкл';
+  btn.classList.toggle('muted-on', isMuted);
+  updateEnvNotice();
+}
+
+function updateEnvNotice() {
+  const box = document.getElementById('envNotice');
+  const msgs = [];
+  if (isMuted) msgs.push('Включён режим без звука: играть можно, но задания на слух не засчитываются в навык аудирования.');
+  else if (!ttsReady) msgs.push('Английский голос браузера не найден. Игра работает с визуальными подсказками; для озвучки откройте в Chrome/Edge или подключите локальные аудиофайлы.');
+  if (!storageAvailable) msgs.push('Браузер ограничил локальное сохранение (часто бывает при открытии файла напрямую на телефоне). Прогресс работает только до закрытия вкладки.');
+  if (msgs.length) {
+    box.style.display = 'block';
+    box.textContent = msgs.join(' ');
+  } else {
+    box.style.display = 'none';
+  }
+}
+
+/* =========================================================
+   4. ЛОГИКА МИССИИ 1 (7 шагов + возврат трудного элемента)
+   ========================================================= */
+let stepIndex = 0;
+let trickyQueue = []; // элементы, где была ошибка — вернутся в конце миссии
+let bridgeFilled = [null, null, null, null];
+let selectedCount = null;
+let selectedColor = null;
+
+function setAvatarHelmet(color) {
+  state.helmet = color;
+  document.getElementById('avatarHelmet').setAttribute('fill', color);
+  saveState();
+}
+
+function setBridgeSlot(idx, colorHex) {
+  bridgeFilled[idx] = colorHex;
+  const el = document.getElementById('slot' + idx);
+  if (colorHex) {
+    el.setAttribute('fill', colorHex);
+    el.setAttribute('stroke', '#0f172a');
+    el.setAttribute('stroke-dasharray', 'none');
+  } else {
+    el.setAttribute('fill', 'rgba(255,255,255,0.35)');
+    el.setAttribute('stroke', '#fff');
+    el.setAttribute('stroke-dasharray', '6 4');
+  }
+}
+
+function moveAvatar(x) {
+  document.getElementById('avatar').setAttribute('transform', `translate(${x}, 28)`);
+}
+
+function renderProgress() {
+  const bar = document.getElementById('progressBar');
+  const total = 7;
+  bar.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i < stepIndex ? ' done' : i === stepIndex ? ' now' : '');
+    bar.appendChild(d);
+  }
+}
+
+function showFeedback(text, ok) {
+  const fb = document.getElementById('fb');
+  if (!fb) return;
+  fb.textContent = text;
+  fb.className = 'feedback show ' + (ok ? 'ok' : 'try');
+}
+
+function renderStep() {
+  renderProgress();
+  setAvatarHelmet(state.helmet);
+  const stage = document.getElementById('stage');
+
+  // ШАГ 0: Быстрый старт (выбор в первые 15 секунд)
+  if (stepIndex === 0) {
+    moveAvatar(65);
+    stage.innerHTML = `
+      <p class="instruction">Ветер сломал мост! Выбери шлем для своего героя, и погнали чинить.</p>
+      <div class="grid-choices">
+        <button class="voxel-btn v-blue" onclick="chooseHelmet('#2563eb')">Синий</button>
+        <button class="voxel-btn v-red" onclick="chooseHelmet('#ef4444')">Красный</button>
+        <button class="voxel-btn v-green" onclick="chooseHelmet('#22c55e')">Зелёный</button>
+      </div>
+      <p class="sub-hint">Миссия займёт 3–4 минуты. Ошибки не отнимают очки.</p>
+    `;
+    return;
+  }
+
+  // ШАГ 1: Буква B b (имя буквы vs звук в слове)
+  if (stepIndex === 1) {
+    stage.innerHTML = `
+      <p class="instruction">Шаг 1. Ящик с буквой <strong>B b</strong></p>
+      <p class="sub-hint">Послушай: как буква <b>называется</b> и как она <b>звучит</b> в начале слов <i>blue</i> и <i>block</i>.</p>
+      <div class="audio-row">
+        <button class="btn-audio" onclick="speak('B', {audioKey:'letter_B_name'})">🔊 Название: B</button>
+        <button class="btn-audio slow" onclick="speak('b, blue, block', {slow:true, audioKey:'letter_B_sound'})">🔊 Звук в слове: blue, block</button>
+      </div>
+      <p class="sub-hint">Найди на ящиках большую <b>B</b> и маленькую <b>b</b>, чтобы открыть их:</p>
+      <div class="grid-choices" id="letterChoices">
+        <button class="voxel-btn v-stone" data-val="B" onclick="pickLetter(this, true)">B</button>
+        <button class="voxel-btn v-stone" data-val="d" onclick="pickLetter(this, false)">d</button>
+        <button class="voxel-btn v-stone" data-val="b" onclick="pickLetter(this, true)">b</button>
+        <button class="voxel-btn v-stone" data-val="P" onclick="pickLetter(this, false)">P</button>
+      </div>
+      <div id="fb" class="feedback"></div>
+      <button id="nextBtn" class="btn-primary" style="display:none;" onclick="nextStep()">Открыть ящик →</button>
+    `;
+    window._foundB = { B: false, b: false, hadError: false };
+    return;
+  }
+
+  // ШАГ 2: Знакомство с цветами (blue, red) + починка 1-го пролёта
+  if (stepIndex === 2) {
+    stage.innerHTML = `
+      <p class="instruction">Шаг 2. Поставь первый блок в мост</p>
+      <p class="sub-hint">Сначала нажми «Послушать», потом выбери нужный блок:</p>
+      <div class="audio-row">
+        <button class="btn-audio" onclick="speak('blue', {audioKey:'blue'})">🔊 Послушать задание</button>
+        <button class="btn-audio slow" onclick="speak('a blue block', {slow:true})">🐢 Медленно</button>
+      </div>
+      <div class="grid-choices">
+        <button class="voxel-btn v-blue" onclick="checkColorStep('blue')">
+          <div class="mini-cube" style="background:#60a5fa;"></div>
+          <span>${isMuted ? 'blue' : 'Выбрать'}</span>
+        </button>
+        <button class="voxel-btn v-red" onclick="checkColorStep('red')">
+          <div class="mini-cube" style="background:#f87171;"></div>
+          <span>${isMuted ? 'red' : 'Выбрать'}</span>
+        </button>
+      </div>
+      <div id="fb" class="feedback"></div>
+      <button id="nextBtn" class="btn-primary" style="display:none;" onclick="nextStep()">Дальше →</button>
+    `;
+    window._step2Err = false;
+    setTimeout(() => speak('blue'), 250);
+    return;
+  }
+
+  // ШАГ 3: Цифры 1 и 2 (one / two) + 2-й пролёт моста
+  if (stepIndex === 3) {
+    stage.innerHTML = `
+      <p class="instruction">Шаг 3. Сколько блоков нужно?</p>
+      <p class="sub-hint">Послушай оба числа, а потом выбери нужное для задания:</p>
+      <div class="audio-row">
+        <button class="btn-audio" onclick="speak('one')">🔊 1 — one</button>
+        <button class="btn-audio" onclick="speak('two')">🔊 2 — two</button>
+      </div>
+      <p class="instruction" style="font-size:1rem;">Задание для моста: <button class="btn-audio" style="padding:6px 12px; min-height:40px;" onclick="speak('two')">🔊 Послушать ещё</button></p>
+      <div class="grid-choices">
+        <button class="voxel-btn v-stone" onclick="checkNumberStep(1)">
+          <div class="mini-cubes"><div class="mini-cube" style="background:#2563eb;"></div></div>
+          <span>1</span>
+        </button>
+        <button class="voxel-btn v-stone" onclick="checkNumberStep(2)">
+          <div class="mini-cubes">
+            <div class="mini-cube" style="background:#2563eb;"></div>
+            <div class="mini-cube" style="background:#2563eb;"></div>
+          </div>
+          <span>2</span>
+        </button>
+      </div>
+      <div id="fb" class="feedback"></div>
+      <button id="nextBtn" class="btn-primary" style="display:none;" onclick="nextStep()">Поставить в мост →</button>
+    `;
+    window._step3Err = false;
+    return;
+  }
+
+  // ШАГ 4: Вспомни сам БЕЗ подсказки (произнесение вслух + самопроверка)
+  if (stepIndex === 4) {
+    stage.innerHTML = `
+      <p class="instruction">Шаг 4. Вспомни сам без подсказки!</p>
+      <p class="sub-hint">Скажи вслух по-английски, какого цвета этот блок, а потом нажми «Проверить».</p>
+      <div style="display:flex; justify-content:center; padding:10px 0;">
+        <div style="width:96px; height:96px; border-radius:18px; background:var(--red); box-shadow: 0 8px 0 var(--red-dark), inset -8px -8px 0 rgba(0,0,0,0.18);"></div>
+      </div>
+      <button id="revealBtn" class="btn-primary" onclick="revealRecall()">Проверить и послушать</button>
+      <div id="recallCheck" style="display:none; flex-direction:column; gap:10px;">
+        <div class="feedback show ok">Это <strong>red</strong>! Послушай образец ещё раз, если нужно.</div>
+        <div class="audio-row">
+          <button class="btn-audio" onclick="speak('red')">🔊 Послушать: red</button>
+        </div>
+        <div class="row-2">
+          <button class="btn-primary" onclick="finishRecall(true)">Сказал сам ✅</button>
+          <button class="btn-secondary" onclick="finishRecall(false)">Почти, повторю 🔁</button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // ШАГ 5: Применение в новом задании — фраза "two red blocks"
+  if (stepIndex === 5) {
+    selectedCount = null;
+    selectedColor = null;
+    stage.innerHTML = `
+      <p class="instruction">Шаг 5. Финальная часть моста!</p>
+      <p class="sub-hint">Послушай фразу и собери заказ: выбери <b>сколько</b> и <b>какого цвета</b>.</p>
+      <div class="audio-row">
+        <button class="btn-audio" onclick="speak('two red blocks')">🔊 Обычная скорость</button>
+        <button class="btn-audio slow" onclick="speak('two red blocks', {slow:true})">🐢 Медленно</button>
+      </div>
+      ${isMuted ? '<p class="sub-hint"><i>Режим без звука:</i> фраза <b>two red blocks</b></p>' : ''}
+      <div class="row-2">
+        <button id="c1" class="voxel-btn v-stone" onclick="pickPhraseCount(1)">1 блок</button>
+        <button id="c2" class="voxel-btn v-stone" onclick="pickPhraseCount(2)">2 блока</button>
+      </div>
+      <div class="row-2">
+        <button id="colBlue" class="voxel-btn v-blue" onclick="pickPhraseColor('blue')">Синий</button>
+        <button id="colRed" class="voxel-btn v-red" onclick="pickPhraseColor('red')">Красный</button>
+      </div>
+      <div id="fb" class="feedback"></div>
+      <button class="btn-primary" onclick="checkPhraseStep()">Поставить на мост!</button>
+    `;
+    window._step5Err = false;
+    setTimeout(() => speak('two red blocks'), 250);
+    return;
+  }
+
+  // ШАГ 6: Повтор трудного элемента (если был) + Итог миссии
+  if (stepIndex === 6) {
+    if (trickyQueue.length > 0) {
+      const itemId = trickyQueue[0];
+      const item = ITEMS[itemId];
+      stage.innerHTML = `
+        <p class="instruction">Быстрый повтор перед финишем!</p>
+        <p class="sub-hint">Давай ещё раз закрепим: нажми «Послушать», повтори вслух <b>${item.label}</b> и нажми «Готово».</p>
+        <div class="audio-row">
+          <button class="btn-audio" onclick="speak('${item.tts}')">🔊 Послушать ещё</button>
+          <button class="btn-audio slow" onclick="speak('${item.tts}', {slow:true})">🐢 Медленно</button>
+        </div>
+        <button class="btn-primary" onclick="doneTricky('${itemId}')">Повторил вслух →</button>
+      `;
+      return;
+    }
+
+    // Финал миссии
+    setBridgeSlot(3, '#ef4444');
+    moveAvatar(465);
+    state.missionsDone = Math.max(state.missionsDone, 1);
+    saveState();
+
+    stage.innerHTML = `
+      <p class="instruction">🎉 Мост починен! Герой добрался до флага!</p>
+      <p class="sub-hint">Сегодня ты использовал в деле: <b>B b</b>, <b>blue</b>, <b>red</b>, <b>one (1)</b>, <b>two (2)</b> и фразу <b>two red blocks</b>.</p>
+      <div class="audio-row">
+        <button class="btn-audio" onclick="speak('blue, red, one, two, two red blocks', {slow:true})">🔊 Послушать всё ещё раз</button>
+      </div>
+      <p class="sub-hint">Завтра игра напомнит эти слова, а потом откроется <b>Миссия 2: Ворота в сад</b> (буква C c, цифра 3 и <i>I see a cat</i>).</p>
+      <div class="row-2">
+        <button class="btn-primary" onclick="restartMission()">Пройти ещё раз</button>
+        <button class="btn-secondary" onclick="openParent()">Отчёт для родителя</button>
+      </div>
+    `;
+  }
+}
+
+/* Обработчики шагов */
+function chooseHelmet(color) {
+  setAvatarHelmet(color);
+  stepIndex = 1;
+  renderStep();
+}
+
+function pickLetter(btn, isCorrect) {
+  const val = btn.getAttribute('data-val');
+  if (isCorrect) {
+    btn.classList.add('correct');
+    btn.style.background = '#dcfce7';
+    window._foundB[val] = true;
+    speak('B');
+    if (window._foundB.B && window._foundB.b) {
+      showFeedback('Супер! Ты нашёл и большую B, и маленькую b.', true);
+      recordItem('B_letter', { withHint: window._foundB.hadError, listening: true });
+      if (window._foundB.hadError) addTricky('B_letter');
+      document.getElementById('nextBtn').style.display = 'block';
+    } else {
+      showFeedback('Отлично! Теперь найди вторую пару (большую или маленькую).', true);
+    }
+  } else {
+    window._foundB.hadError = true;
+    showFeedback('Почти! У маленькой b животик смотрит вправо, как у большой B. Попробуй ещё.', false);
+  }
+}
+
+function checkColorStep(color) {
+  if (color === 'blue') {
+    setBridgeSlot(0, '#2563eb');
+    moveAvatar(175);
+    showFeedback('Верно! Blue — синий блок встал в мост.', true);
+    recordItem('blue', { withHint: window._step2Err, listening: true });
+    if (window._step2Err) addTricky('blue');
+    document.getElementById('nextBtn').style.display = 'block';
+  } else {
+    window._step2Err = true;
+    speak('blue');
+    showFeedback('Это red (красный). А нам нужен blue — послушай ещё раз и нажми синий блок.', false);
+  }
+}
+
+function checkNumberStep(num) {
+  if (num === 2) {
+    setBridgeSlot(1, '#2563eb');
+    moveAvatar(245);
+    showFeedback('Точно! Two — это 2 блока. Мост стал длиннее!', true);
+    recordItem('one', { withHint: false, listening: true });
+    recordItem('two', { withHint: window._step3Err, listening: true });
+    if (window._step3Err) addTricky('two');
+    document.getElementById('nextBtn').style.display = 'block';
+  } else {
+    window._step3Err = true;
+    speak('two');
+    showFeedback('Это one (1). Послушай ещё раз: two — это два блока.', false);
+  }
+}
+
+function revealRecall() {
+  document.getElementById('revealBtn').style.display = 'none';
+  document.getElementById('recallCheck').style.display = 'flex';
+  speak('red');
+}
+
+function finishRecall(didAlone) {
+  setBridgeSlot(2, '#ef4444');
+  moveAvatar(315);
+  recordItem('red', { independent: didAlone, withHint: !didAlone, listening: true });
+  if (!didAlone) addTricky('red');
+  nextStep();
+}
+
+function pickPhraseCount(n) {
+  selectedCount = n;
+  document.getElementById('c1').classList.toggle('selected', n === 1);
+  document.getElementById('c2').classList.toggle('selected', n === 2);
+}
+
+function pickPhraseColor(c) {
+  selectedColor = c;
+  document.getElementById('colBlue').classList.toggle('selected', c === 'blue');
+  document.getElementById('colRed').classList.toggle('selected', c === 'red');
+}
+
+function checkPhraseStep() {
+  if (!selectedCount || !selectedColor) {
+    showFeedback('Выбери и количество (1 или 2), и цвет блока.', false);
+    return;
+  }
+  if (selectedCount === 2 && selectedColor === 'red') {
+    recordItem('phrase_2red', { independent: !window._step5Err, withHint: window._step5Err, listening: true });
+    if (window._step5Err) addTricky('phrase_2red');
+    nextStep();
+  } else {
+    window._step5Err = true;
+    speak('two red blocks', { slow: true });
+    showFeedback('Подсказка: two = 2, red = красный. Послушай медленно и попробуй ещё раз!', false);
+  }
+}
+
+function addTricky(id) {
+  if (!trickyQueue.includes(id)) trickyQueue.push(id);
+}
+
+function doneTricky(id) {
+  trickyQueue.shift();
+  recordItem(id, { independent: false, withHint: false, listening: true });
+  renderStep();
+}
+
+function nextStep() {
+  stepIndex++;
+  renderStep();
+}
+
+function restartMission() {
+  stepIndex = 0;
+  trickyQueue = [];
+  for (let i = 0; i < 4; i++) setBridgeSlot(i, null);
+  renderStep();
+}
+
+/* =========================================================
+   5. ПАНЕЛЬ РОДИТЕЛЯ
+   ========================================================= */
+function openParent() {
+  const ind = [], rec = [], due = [];
+  const today = currentDay();
+
+  Object.keys(ITEMS).forEach(id => {
+    const info = ITEMS[id];
+    const r = state.items[id];
+    if (!r) return;
+    const tag = `${info.label}${r.listeningVerified ? '' : ' (без слуха)'}`;
+    if (r.independent > 0) ind.push(`<span class="pill pill-ok">${tag}</span>`);
+    else if (r.recognized > 0) rec.push(`<span class="pill pill-hint">${tag}</span>`);
+
+    if (r.nextReviewDay <= today) {
+      due.push(`<span class="pill pill-due">${info.label} — пора повторить</span>`);
+    }
+  });
+
+  document.getElementById('pIndependent').innerHTML = ind.length ? ind.join('') : '<span class="sub-hint">Пока нет (появится после шага «Вспомни сам»).</span>';
+  document.getElementById('pRecognized').innerHTML = rec.length ? rec.join('') : '<span class="sub-hint">Пока нет.</span>';
+  document.getElementById('pDue').innerHTML = due.length ? due.join('') : '<span class="sub-hint">На сегодня всё закреплено. Нажмите «+1 день», чтобы проверить график повторов.</span>';
+
+  document.getElementById('pAudioInfo').textContent =
+    (enVoice ? `Активен голос браузера: ${enVoice.name} (${enVoice.lang}). ` : 'Английский голос браузера не обнаружен. ') +
+    'Ограничение TTS: синтезатор может неточно произносить изолированный звук буквы (например, /b/ как «би»). Для идеальной фонетики можно подключить локальные .mp3 в LOCAL_AUDIO_MAP в коде файла.';
+
+  document.getElementById('parentModal').classList.add('open');
+}
+
+function closeParent() {
+  document.getElementById('parentModal').classList.remove('open');
+}
+
+function simulateNextDay() {
+  state.dayOffset = (state.dayOffset || 0) + 1;
+  saveState();
+  openParent();
+}
+
+function resetProgress() {
+  state = defaultState();
+  saveState();
+  closeParent();
+  restartMission();
+}
+
+/* Старт */
+renderStep();
+</script>
+</body>
+</html>
