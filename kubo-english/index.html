@@ -228,6 +228,19 @@ textarea { width: 100%; min-height: 90px; font-family: monospace; font-size: 13p
   .emoji-btn .e { font-size: 50px; }
 }
 [hidden]{display:none!important}.stats {display:block;max-width:100%;overflow-x:auto} #voice-demo-status{text-align:center;color:#8e2c1e;margin:8px}
+
+.mobile-illustration,.mobile-map-guide{display:none}
+@media (max-width:640px) {
+  .mobile-illustration{display:block;width:100%;margin:2px auto 10px;overflow:hidden;border:1px solid #87b6dc;border-radius:20px;box-shadow:0 6px 16px #2c5e8b26}
+  .mobile-illustration .mobile-island{display:block;width:100%;height:auto}
+  .title-screen .mobile-illustration{width:min(100%,395px);margin:2px auto 6px}
+  .title-screen .logo{display:none}
+  .title-screen{gap:9px}
+  .mobile-map-guide{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px auto 10px;padding:12px;width:100%;border:1px solid #cce2f7;border-radius:18px;background:#fff8;box-shadow:0 4px 12px #29548113}
+  .mobile-map-guide span{font-size:14px;color:#365478}
+  .map-wrap{margin-top:5px}
+  .mobile-map-guide .btn{min-height:48px;width:min(100%,340px)}
+}
 </style>
 </head>
 <body>
@@ -912,6 +925,62 @@ var AudioSys = {
 /* ================================================================
    ИГРОВОЙ ДВИЖОК
    ================================================================ */
+/* Lightweight offline illustrations for the portrait layout. */
+var MOBILE_SCENES = [
+ ['#2d80ee','#a8e8ff','bridge'],['#e94867','#b9efff','boat'],
+ ['#35a465','#aff1cf','house'],['#ffb326','#fff1b7','lighthouse'],
+ ['#eb852f','#ffd59b','cave'],['#db5fa2','#ffd7ef','garden'],
+ ['#6c9fe1','#e6f4ff','mountain'],['#6c68b8','#c6d9fc','forest'],
+ ['#db943e','#ffe9b7','beach'],['#31aa91','#bdeff0','pond'],
+ ['#ec6953','#ffdfb6','market'],['#8266dd','#242863','night'],
+ ['#8c69d6','#e4d8ff','castle'],['#3c9dd8','#c4e6fb','van'],
+ ['#d85bbc','#ffe0f4','carousel'],['#d96455','#ccefd3','farm'],
+ ['#4c91da','#d5ecff','city'],['#825cea','#ffe4f2','party']
+];
+function mobileIsland(m, mis, hero) {
+ var style=MOBILE_SCENES[(m ? m.id : 1)-1], color=style[0], sky=style[1], kind=style[2], d=mis&&mis.data;
+ var step=mis ? mis.step : 2;
+ var fill=mis&&mis.done ? 6 : m&&m.id===1 ?
+   (step===0 ? 0 : step===1 ? (d&&d.done ? 1:0) : step===2 ? 1+((d&&d.found&&d.found.length)||0) : step===3 ? (d&&d.done ? 5:4) : step===4 ? (d&&d.done ? 6:5) : 6)
+   : Math.min(6,step+(d&&d.done?1:0));
+ if(hero)fill=6;
+ var x=hero?90:Math.min(282,81+fill*30);
+ var night=kind==='night';
+ var shape={
+ bridge:'<path d="M253 80v23m48-23v26m-48-23h47" stroke="#2264a6" stroke-width="5"/><path d="M301 62v22" stroke="#694423" stroke-width="3"/><path d="M301 61h26l-6 7 6 6h-26z" fill="#ffce46"/>',
+ boat:'<path d="M245 100h77l-13 13h-50z" fill="#ca3b53"/><path d="M277 54v46" stroke="#60384c" stroke-width="4"/><path d="M280 56v36h33z" fill="#fff5df"/><path d="M274 63v29h-26z" fill="#ff7891"/>',
+ house:'<path d="M252 78h57v32h-57z" fill="#fff2bb"/><path d="M241 80l39-33 40 33z" fill="#28a36e"/><path d="M276 91h12v19h-12z" fill="#86503e"/><path d="M259 89h10v10h-10zm36 0h8v10h-8z" fill="#6cccff"/>',
+ lighthouse:'<path d="M270 65h24l7 42h-37z" fill="#fff2d6"/><path d="M267 84h29l3 11h-34z" fill="#ffa839"/><path d="M266 52h31v14h-31zm-5 0 21-15 20 15z" fill="#ff9b33"/><path d="M275 55h13v9h-13z" fill="#fff7ac"/><path d="M297 56l41-9v25l-41-10z" fill="#ffe968" opacity=".65"/>',
+ cave:'<path d="M240 108l12-38 15-12 25-2 22 17 11 35z" fill="#a66b52"/><path d="M255 108V92l10-17h24l11 17v16z" fill="#553e4b"/><path d="M245 84l10-12 4 11-9 10z" fill="#f3a252"/><path d="M309 89l9-12 3 12-10 10z" fill="#ffbd69"/>',
+ garden:'<path d="M255 108V72m23 35V61m25 46V77" stroke="#389e6d" stroke-width="5"/><g fill="#e754aa"><path d="M246 65h17v18h-17zm23-12h19v18h-19zm27 16h16v16h-16z"/><path d="M242 70h25v8h-25zm22-12h29v8h-29zm28 16h24v7h-24z"/></g><path d="M250 70h8v8h-8zm26-12h7v8h-7zm25 16h7v7h-7z" fill="#ffe07e"/>',
+ mountain:'<path d="M231 107l36-60 39 60zm45 0 28-43 32 43z" fill="#6593bd"/><path d="M252 72l15-25 16 24-9-3-7 7-7-7zm40 10 12-18 15 21-8-4-7 6-7-5z" fill="#f3fbff"/>',
+ forest:'<path d="M245 103h71v7h-71z" fill="#617151"/><g fill="#247463"><path d="M241 88l17-28 17 28zm-4 9 21-30 20 30zm39-8 22-38 22 38zm-4 11 26-39 26 39z"/></g><path d="M256 96h5v13h-5zm40 4h6v9h-6z" fill="#754d41"/>',
+ beach:'<path d="M279 68v39" stroke="#86684b" stroke-width="4"/><path d="M245 73l20-17 19-4 22 9 19 14z" fill="#ef687b"/><path d="M266 73l18-21 17 21z" fill="#fff2dd"/><path d="M249 104l62-3 9 10h-75z" fill="#efcd80"/>',
+ pond:'<ellipse cx="288" cy="96" rx="43" ry="15" fill="#59bbe0"/><path d="M258 98h23l-9-6-4 4z" fill="#75ce70"/><path d="M287 94v-12h5v-6h8v6h6v-6h7v8h5v13h-33z" fill="#82cf5d"/><path d="M295 81h3v3h-3zm14 0h3v3h-3z" fill="#254950"/>',
+ market:'<path d="M251 75h62v32h-62z" fill="#d49b66"/><path d="M245 78l9-19h54l12 19z" fill="#e95d5e"/><path d="M255 59h11l-4 19h-11zm23 0h10v19h-13zm22 0h9l10 19h-13z" fill="#fff0ca"/><path d="M256 90h52v10h-52z" fill="#ffe7ad"/>',
+ night:'<path d="M306 44a20 20 0 1 0 17 25 19 19 0 0 1-17-25z" fill="#fff0a3"/><path d="M255 58l3 7 7 3-7 3-3 7-3-7-7-3 7-3zm77-17 2 4 4 2-4 2-2 5-2-5-5-2 5-2z" fill="#ffdc70"/>',
+ castle:'<path d="M252 65v44h64V64h-6v8h-7v-8h-7v13h-23V64h-7v8h-7v-8z" fill="#a280d4"/><path d="M277 109V93l7-7 7 7v16zm-19-28h5v8h-5zm46 0h5v8h-5z" fill="#5a4591"/><path d="M282 48v27" stroke="#7d5199" stroke-width="3"/><path d="M283 48h23l-5 5 5 6h-23z" fill="#f0749b"/>',
+ van:'<path d="M246 76h52l21 15v15h-75V82z" fill="#368ad5"/><path d="M286 80h12l13 11h-24z" fill="#d8f6ff"/><path d="M253 83h25v7h-25z" fill="#afe4f2"/><circle cx="261" cy="106" r="7" fill="#303f59"/><circle cx="307" cy="106" r="7" fill="#303f59"/>',
+ carousel:'<path d="M242 73l40-22 41 22z" fill="#d957a3"/><path d="M251 77h62v5h-62zm4 29h55v5h-55z" fill="#f8a6cd"/><path d="M261 82v24m21-24v24m19-24v24" stroke="#aa62a9" stroke-width="4"/><path d="M269 95h10v5h-10zm21-4h10v5h-10z" fill="#ffcf64"/>',
+ farm:'<path d="M252 76h62v33h-62z" fill="#ce5a52"/><path d="M244 77l39-29 40 29z" fill="#813d51"/><path d="M271 86h24v23h-24z" fill="#fff0d6"/><path d="M274 89l17 16m0-16-17 16" stroke="#d37465" stroke-width="3"/>',
+ city:'<path d="M246 109V68h24v41zm26 0V52h30v57zm33 0V74h19v35z" fill="#568bcb"/><path d="M251 75h5v7h-5zm10 0h5v7h-5zm17-15h5v8h-5zm12 0h5v8h-5zm-12 17h5v8h-5zm12 0h5v8h-5zm20 4h5v7h-5z" fill="#e9faff"/>',
+ party:'<path d="M240 65q43 29 85-1" fill="none" stroke="#a06ac0" stroke-width="3"/><path d="M249 71l18 6-13 13zm22 7 19 2-10 16zm23 1 17-5-4 17z" fill="#f37aac"/><path d="M264 91h37v19h-37z" fill="#aa68ec"/><path d="M260 87h45v7h-45z" fill="#c58cf5"/><path d="M279 87h6v23h-6z" fill="#ffd47a"/>'
+ }[kind];
+ var svg='<svg class="mobile-island" viewBox="0 0 360 142" role="img" aria-label="'+(hero?'Кубический остров с мостом':m.title+', прогресс '+fill+' из 6')+'"><rect width="360" height="142" rx="22" fill="'+sky+'"/>'+
+ (night?'':'<circle cx="312" cy="33" r="17" fill="#ffdf7b"/><path d="M12 43h45v7H12zm8-7h25v7H20zm117-15h42v6h-42zm8-6h25v6h-25z" fill="#ffffff" opacity=".75"/>')+
+ '<path d="M0 94h360v48H0z" fill="'+(night?'#4356a3':'#69bbf5')+'"/><path d="M0 126h34m78 3h43m34-15h43m86 14h42m-178 9h33" stroke="#d9f7fe" stroke-width="2" opacity=".7"/>'+
+ '<path d="M0 93l35-13 88 0 24 11-39 19H0z" fill="#86cf79"/><path d="M0 104h113l34-13v16l-37 18H0z" fill="#7fa86a"/>'+
+ '<path d="M234 91l24-12h102v27H252z" fill="#96d681"/><path d="M234 91l24 13h102v20H256l-22-17z" fill="#779e64"/>'+
+ '<path d="M25 92V65h7v27zM67 87V65h6v22z" fill="#8b5a47"/><path d="M12 65l15-25 17 25zm-2 11 17-26 20 26zm47-4 13-22 14 22z" fill="#3ba97d"/>'+shape;
+ for(var i=0;i<6;i++) {
+   var px=102+i*24, py=99-i*2;
+   svg+=i<fill?'<path d="M'+px+' '+py+'l17-7 22 7-17 7z" fill="'+color+'" stroke="#ffffff" stroke-opacity=".35"/><path d="M'+px+' '+py+'l22 7 17-7v7l-17 8-22-8z" fill="'+color+'" stroke="#244376" stroke-opacity=".38"/>'
+   :'<path d="M'+px+' '+py+'l17-7 22 7-17 7z" fill="#fff" fill-opacity=".08" stroke="#f1fbff" stroke-width="1.5" stroke-dasharray="4 3" opacity=".8"/>';
+ }
+ svg+='<g transform="translate('+x+' 57)"><ellipse cx="13" cy="43" rx="15" ry="3" fill="#2f6858" opacity=".22"/><path d="M6 30h7v13H5zm10 0h7l1 13h-9z" fill="#35518c"/><path d="M2 18l7-4h15l4 4-2 16H5z" fill="#f8a436"/><path d="M3 19h4v11H1zm22 0h5v11h-5z" fill="#f5bd8d"/><path d="M8 2h13l5 4v13H6V6z" fill="#fac597"/><path d="M6 8V5l4-5h12l4 5v4H6z" fill="#714749"/><path d="M10 10h2v3h-2zm9 0h2v3h-2z" fill="#293d56"/><path d="M13 16h5" stroke="#a0645a" stroke-width="1.3"/></g></svg>';
+ return svg;
+}
+
 var Game = {
   view: 'title',
   root: null,
@@ -979,6 +1048,7 @@ var Game = {
     return '<div class="title-screen">' +
       '<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="14" width="92" height="92" rx="20" fill="#f59e0b"/><rect x="14" y="14" width="92" height="92" rx="20" fill="none" stroke="#d97706" stroke-width="5"/><circle cx="48" cy="58" r="12" fill="#fff"/><circle cx="78" cy="58" r="12" fill="#fff"/><circle cx="48" cy="58" r="6" fill="#1f2a44"/><circle cx="78" cy="58" r="6" fill="#1f2a44"/><path d="M45 82 Q63 98 81 82" stroke="#1f2a44" stroke-width="6" fill="none" stroke-linecap="round"/></svg>' +
       '<h1>КубоОстров</h1>' +
+      '<div class="mobile-illustration">' + mobileIsland(null,null,true) + '</div>' +
       '<div class="sub">Английский в игре • для 1–2 класса.<br>18 миссий: весь алфавит, числа до 20, слова и фразы.<br>Короткие миссии, без спешки и без интернета.</div>' +
       this.banners() +
       '<button class="btn btn-primary btn-big" data-action="start">▶ Играть</button>' +
@@ -1247,7 +1317,7 @@ var Game = {
     var def = m.steps[mis.step];
     var header = this.header('Миссия ' + m.id + ': ' + m.title, m.steps.length, mis.step);
     var body = this.renderStep(m, def, mis.data);
-    return header + this.banners() + body;
+    return header + this.banners() + '<div class="mobile-illustration">' + mobileIsland(m,mis,false) + '</div>' + body;
   },
 
   renderStep: function (m, def, d) {
@@ -1549,6 +1619,7 @@ var Game = {
     }
     return this.header('КубоОстров') +
       this.banners() +
+      (current === null ? '' : '<div class="mobile-map-guide"><span>Следующая миссия</span><button class="btn btn-primary" data-action="openMission" data-arg="' + current + '">▶ ' + this.missionById(current).title + '</button></div>') +
       '<div class="map-wrap">' + this.mapSVG(nodes, current) + '</div>' +
       this.bubble(bubbleHtml, 'happy') +
       '<div class="banner banner-info" style="text-align:center">18 миссий • 4 этапа • без интернета • прогресс на этом устройстве</div>';
